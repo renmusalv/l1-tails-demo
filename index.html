@@ -543,6 +543,21 @@ h1,h2,h3,p{margin:0}
 @keyframes challengeArrive{from{transform:translateY(12%) scale(.72);opacity:0}to{transform:none;opacity:1}}
 @keyframes challengeStar{from{transform:translateY(28%) scale(.2);opacity:0}65%{transform:translateY(-8%) scale(1.15);opacity:1}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.challengeMoment *,.retryFriend{animation:none!important}}
+/* Keep the question in the top bar and give answer choices the upper middle. */
+.quizView .quizHeader{display:grid;grid-template-columns:minmax(13cqh,16%) minmax(0,1fr) minmax(13cqh,16%);gap:min(2.5cqh,1.6cqw);align-items:center;top:max(3.4cqh,env(safe-area-inset-top))}
+.quizView .quizHeader .tab{justify-self:start;white-space:nowrap}
+.quizView .quizHeader .question{justify-self:center;display:flex;align-items:center;justify-content:center;gap:1.6cqh;max-width:100%;min-width:0;min-height:9.5cqh;padding:1.15cqh min(3.4cqh,2.3cqw);border:.5cqh solid white;border-radius:5cqh;background:#fff9f0f2;color:#443029;font-size:min(4.8cqh,3.9cqw);line-height:1.18;text-align:center;text-wrap:balance;box-shadow:0 .45cqh #edcd88}
+.quizView .quizHeader .question .icon{flex:none;width:4.3cqh;height:4.3cqh}
+.quizView .quizProgress{justify-self:end;white-space:nowrap;padding:.8cqh 2.2cqh;border-radius:6cqh;background:#fff8e3d9;color:#654e3b;font-weight:650;font-size:3.4cqh;font-variant-numeric:tabular-nums}
+.quizView .quizBoard{inset:20% 0 3%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:56% minmax(0,1fr);justify-items:center;align-items:center;gap:0}
+.quizView .quizBoard .choices{grid-row:1;height:100%;align-self:stretch}
+.quizView .quizBoard .reply{grid-row:2;align-self:center}
+.quizView .quizBoard.withSlot{grid-template-rows:20% 43% minmax(0,1fr)}
+.quizView .quizBoard.withSlot .slot{grid-row:1;min-height:10cqh;text-align:center}
+.quizView .quizBoard.withSlot .choices{grid-row:2}
+.quizView .quizBoard.withSlot .reply{grid-row:3}
+.quizView .quizBoard .choices.deliver .opt{max-height:28cqh}
+@media (max-aspect-ratio: 5/4){.quizView .quizHeader .tab{padding-inline:2cqh}}
 /* L1 adaptive quiz: keep the question prominent, avoid covering the content. */
 .quizBoard .quizControls[hidden]{display:none}
 .quizView .quizBoard .question{max-width:88%;line-height:1.22;text-align:center}
@@ -1326,10 +1341,12 @@ function quiz(reset=false){
  change('quiz');picks=[];locked=false;qKey=questionKey(session.answers);
  const q=bank[qKey],n=session.answers.length,multi=q.ans.length>1;
  const mode=q.fill?'deliver':(['anchor','infoHard','infoEasy','easy'].includes(qKey)?'seek':'bubbles');
- scene.innerHTML=quizBackdrop(qKey)+chrome((n+1)+' / 5')+
- `<div class="quizBoard">
- 
- ${btn('readQ','question',ic('sound')+q.q+(q.fill?'<span class="slot"></span>':''))}
+ scene.innerHTML=quizBackdrop(qKey)+
+ `<nav class="top quizHeader" aria-label="答题导航">${btn('levels','tab',ic('left')+'返回','返回')}
+ ${btn('readQ','question',ic('sound')+'<span>'+q.q+'</span>')}
+ <span class="quizProgress" aria-label="第 ${n+1} 题，共 5 题">${n+1} / 5</span></nav>
+ <div class="quizBoard${q.fill?' withSlot':''}">
+ ${q.fill?'<div class="slot"></div>':''}
  <div class="row choices ${mode}">${options(q.opts,'answer',q.tails)}</div>
  <div class="reply quizControls" ${multi?'':'hidden'}>${multi?pill('submit','确定','check','small green'):''}</div></div>`;
  if(q.fill){
@@ -1348,7 +1365,7 @@ function quiz(reset=false){
 function celebrateChallenge(){
  const board=$('.quizBoard');
  if(!board)return;
- board.inert=true;
+ board.inert=true;const headerStem=$('.quizHeader .question');headerStem.inert=true;
  const moment=document.createElement('div');
  moment.className='challengeMoment';
  moment.setAttribute('role','status');
@@ -1359,7 +1376,7 @@ function celebrateChallenge(){
  win(true);
  const reveal=()=>later(()=>{
   if(view!=='quiz'||!moment.isConnected)return;
-  moment.remove();board.inert=false;readQ();
+  moment.remove();board.inert=false;headerStem.inert=false;readQ();
  },Math.max(0,1050-(performance.now()-started)));
  if(muted)reveal();else say(sayText.special,reveal);
 }
