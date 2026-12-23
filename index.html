@@ -526,6 +526,23 @@ h1,h2,h3,p{margin:0}
 .level-2 .animal{width:93%;height:91%;top:2%;left:4%;transform:none}
 .levelFooter{bottom:5%}.levelFooter .extraGame{color:#765024}.levelFooter .extraGame .icon{color:#d99a3e}
 .coverView .start{display:grid;gap:2cqh;justify-items:center}.coverPages{color:#553718;background:#fff7e8;border-radius:5cqh;padding:1cqh 3cqh;font-size:3.2cqh}
+/* Short, voice-led encouragement. No extra visible copy. */
+.challengeMoment{position:absolute;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at center,#ffefb9 0%,#fff5d7f5 43%,#ffe5b3db 100%);pointer-events:auto}
+.quizView .top{z-index:6}
+.challengeHalo{position:absolute;width:47cqh;height:47cqh;border-radius:50%;background:radial-gradient(circle,#fff 0%,#fff3afbb 49%,#fff0 72%);animation:challengeGlow 1.25s ease-out both}
+.challengeIP{width:40cqh;height:40cqh;z-index:1;filter:drop-shadow(0 .9cqh 1.2cqh #ba7b443b);animation:challengeArrive .72s cubic-bezier(.18,.83,.35,1.25) both}
+.challengeIP svg,.retryFriend svg{width:100%;height:100%;display:block}
+.challengeSpark{position:absolute;color:#ffbc37;width:8cqh;height:8cqh;animation:challengeStar .95s ease-out both}
+.challengeSpark .icon{width:100%;height:100%;fill:#ffcd5a;stroke:#e79d25;stroke-width:1.1}
+.challengeSpark.a{left:31%;top:24%;rotate:-14deg}
+.challengeSpark.b{right:29%;top:29%;rotate:17deg;animation-delay:130ms}
+.challengeSpark.c{right:34%;bottom:23%;width:5cqh;height:5cqh;animation-delay:235ms}
+.retryFriend{display:block;width:10cqh;height:10cqh;flex:none;animation:challengeArrive .35s ease-out both}
+.quizView .reply button:disabled{opacity:.58}
+@keyframes challengeGlow{from{transform:scale(.56);opacity:.4}to{transform:scale(1.14);opacity:1}}
+@keyframes challengeArrive{from{transform:translateY(12%) scale(.72);opacity:0}to{transform:none;opacity:1}}
+@keyframes challengeStar{from{transform:translateY(28%) scale(.2);opacity:0}65%{transform:translateY(-8%) scale(1.15);opacity:1}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.challengeMoment *,.retryFriend{animation:none!important}}
 /* L1 adaptive quiz: keep the question prominent, avoid covering the content. */
 .quizBoard .quizControls[hidden]{display:none}
 .quizView .quizBoard .question{max-width:88%;line-height:1.22;text-align:center}
@@ -1304,7 +1321,7 @@ function popFilm(el){
 }
 
 function quiz(reset=false){
- if(reset){session.answers=[];session.pending=null}
+ if(reset){session.answers=[];session.pending=null;session.challengeCheers=false}
  if(session.answers.length>=5){summary('quiz');return}
  change('quiz');picks=[];locked=false;qKey=questionKey(session.answers);
  const q=bank[qKey],n=session.answers.length,multi=q.ans.length>1;
@@ -1325,11 +1342,30 @@ function quiz(reset=false){
   $('[data-act=submit]').disabled=true;
   all('.choices .opt').forEach(el=>el.setAttribute('aria-pressed','false'))
  }
- readQ(true);
+ if(q.lv===5&&!session.challengeCheers){session.challengeCheers=true;celebrateChallenge();}
+ else readQ();
 }
-function readQ(first){
+function celebrateChallenge(){
+ const board=$('.quizBoard');
+ if(!board)return;
+ board.inert=true;
+ const moment=document.createElement('div');
+ moment.className='challengeMoment';
+ moment.setAttribute('role','status');
+ moment.setAttribute('aria-label','解锁最难的一题');
+ moment.innerHTML='<div class="challengeHalo"></div><div class="challengeIP">'+critter('chick')+'</div><span class="challengeSpark a">'+ic('star')+'</span><span class="challengeSpark b">'+ic('star')+'</span><span class="challengeSpark c">'+ic('star')+'</span>';
+ scene.append(moment);
+ const started=performance.now();
+ win(true);
+ const reveal=()=>later(()=>{
+  if(view!=='quiz'||!moment.isConnected)return;
+  moment.remove();board.inert=false;readQ();
+ },Math.max(0,1050-(performance.now()-started)));
+ if(muted)reveal();else say(sayText.special,reveal);
+}
+function readQ(){
  let q=bank[qKey];
- const list=[...(q.lv===5&&first?[sayText.special]:[]),q.q,...(q.ans.length>1?[sayText.two]:[]),...(q.tails?[]:q.opts.map(label))];
+ const list=[q.q,...(q.ans.length>1?[sayText.two]:[]),...(q.tails?[]:q.opts.map(label))];
  read(list,(_,t)=>{all('.opt').forEach(el=>el.classList.toggle('speaking',label(el.dataset.key)===t))},()=>all('.opt').forEach(el=>el.classList.remove('speaking')))
 }
 function answer(k){
@@ -1361,12 +1397,20 @@ function submit(){
   if(q.ans.includes(k))el.classList.add('correct');else if(picks.includes(k))el.classList.add('miss')
  });
  if(q.fill)$('.slot').textContent=label(q.ans[0]);
- if(ok)win();else tone(440);
+ if(ok)win();
  if(ok&&q.ans.length===1&&$('.bubbles'))popFilm($('.choices .correct'));
  if(ok)all('.choices .correct').forEach(el=>starPop(el,!!$('.bubbles')));
  $('.reply').hidden=false;
- $('.reply').innerHTML=btn('why','why',ic('sound'),'重听解析')+pill('nextQ',session.answers.length===5?'看结果':'下一题','right','small green');
- read([ok?funLines.more[session.answers.length-1]:sayText.no,q.why])
+ $('.reply').innerHTML=(!ok?'<span class="retryFriend" aria-hidden="true">'+critter('chick')+'</span>':'')+btn('why','why',ic('sound'),'重听解析')+pill('nextQ',session.answers.length===5?'看结果':'下一题','right','small green');
+ if(ok){read([funLines.more[session.answers.length-1],q.why]);return}
+ const next=$('[data-act="nextQ"]'),replay=$('[data-act="why"]'),stem=$('[data-act="readQ"]');
+ next.disabled=replay.disabled=stem.disabled=true;
+ const ready=()=>{
+  if(view!=='quiz'||!next.isConnected)return;
+  next.disabled=replay.disabled=stem.disabled=false;
+  say(q.why);
+ };
+ if(muted)ready();else say(sayText.no,()=>later(ready,220));
 }
 
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
