@@ -338,43 +338,36 @@ h1,h2,h3,p{margin:0}
  .quizView *, .quizView *::before,.quizView *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}
 }
 
+.quizView .choices.seek{width:94%;justify-content:space-evenly;gap:0}
+.quizView:has(.seek) .wash{background:linear-gradient(#fff8dc55,transparent 45%,#203f332b)}
+.quizView .seek .opt{width:min(27cqw,39cqh);height:36cqh;background:transparent;border:none;box-shadow:none}
+.seek .opt:nth-child(2){translate:0 2cqh}
+.seek .opt:first-child{translate:0 -2cqh}
+.seek .opt span{filter:drop-shadow(0 .7cqh .5cqh #34261877);height:78%;width:100%}
+.seek strong{background:#fffbe9;color:#5d3316;padding:.4cqh 3cqh;border-radius:6cqh;font-size:4cqh;box-shadow:0 .6cqh #c48036}
+.seek .speaking strong{background:#ffdf76}
+.seek .correct strong{background:#baffc4}
+.seek .miss strong{background:#ffce99}
+.quizView .slot{display:inline-flex;align-items:center;justify-content:center;gap:1cqh;margin-left:1cqh;border:.55cqh dashed #3e9667;border-radius:4cqh;padding:0 2cqh;min-width:27cqh;background:#deffdf;font-size:3.7cqh}
+.slot i{width:8cqh;height:8cqh}
+.quizView .bubbles .opt:not(.picked,.miss,.correct){animation:foamDrift 3.8s ease-in-out infinite alternate}
+.quizView .bubbles .opt:nth-child(even){animation-direction:alternate-reverse;animation-duration:3.2s}
+@keyframes foamDrift{0%{transform:translate(-3%,6%)}50%{transform:translate(3%,-2%)}100%{transform:translate(-1%,-7%)}}
+.popFilm{position:absolute;inset:0;border-radius:50%;border:1.2cqh solid white;box-shadow:0 0 2cqh #54e5ef;pointer-events:none;animation:filmOut .42s ease-out forwards}
+@keyframes filmOut{to{scale:1.34;opacity:0}}
+.quizView .opt.miss{animation:tryWiggle .32s ease-out!important}
+@keyframes tryWiggle{25%{translate:-1.4cqh 0}75%{translate:1.4cqh 0}}
+@media(prefers-reduced-motion:reduce){.quizView .choices .opt{animation:none!important}}
+
 /* 只装饰绘本页。所有动画位置以动物本身为参照，横屏宽度改变时仍贴着尾巴。 */
 .tp-touch{pointer-events:bounding-box;cursor:pointer}
 .tp-touch>*{pointer-events:visiblePainted}
-.tp-board{
-  position:absolute;z-index:3;top:16.3%;left:56%;transform:translateX(-50%);
-  display:flex;align-items:center;gap:1.2cqh;pointer-events:none;
-  background:#175748ed;color:white;padding:1.15cqh 2.4cqh 1.15cqh 3.5cqh;
-  border:.48cqh solid #fff7d8;border-radius:6cqh;box-shadow:0 .65cqh 1.25cqh #38482340;
-  white-space:nowrap;font-size:3.8cqh;animation:appear .24s ease-out
-}
-.tp-board[hidden]{display:none}
-.tp-board span{margin-right:1cqh}
-.tp-board i{font-size:4.6cqh;color:#0f423b;display:grid;place-items:center}
-.tp-board .icon{stroke:#d8ebc2;stroke-width:1.55px}
-.tp-board .tp-lit{color:#ffcd24;animation:tp-star .49s ease-out;filter:drop-shadow(0 .4cqh 0 #a94d10)}
-.tp-board .tp-lit .icon{stroke:#fff7bb}
-.tp-board.tp-won{background:#096346;animation:tp-cheer .45s ease-in-out}
 .tp-next{animation:tp-cheer .43s 2 ease-in-out}
 .tp-hand{transition:opacity .18s}
 .tp-hand:disabled{opacity:0;pointer-events:none}
 .tp-hand:after{content:"";position:absolute;inset:-3cqh;border-radius:50%}
-@keyframes tp-star{0%{scale:.3;rotate:-35deg}50%{scale:1.65;rotate:18deg}}
 @keyframes tp-cheer{50%{scale:1.08}}
 .tp-vfx{position:absolute;inset:0;pointer-events:none}
-.tp-sound{
-  position:absolute;top:-15%;left:40%;white-space:nowrap;font-size:5.4cqh;
-  font-weight:900;line-height:1;letter-spacing:.08em;color:#764016;background:#fffdf2;
-  padding:1.9cqh 1.4cqh 1.8cqh 3cqh;border-radius:8cqh;
-  box-shadow:0 .68cqh .5cqh #372b204a;transform-origin:50% 100%;
-  animation:tp-pop 1.15s ease both
-}
-.tp-sound:after{
-  content:"";position:absolute;bottom:-1.6cqh;left:23%;
-  border-top:2.4cqh solid #fffdf2;border-right:2.5cqh solid transparent
-}
-@keyframes tp-pop{0%,100%{opacity:0;scale:.55}18%{opacity:1;scale:1.12;rotate:4deg}35%,77%{opacity:1;scale:1;rotate:-5deg}}
-
 /* 奶牛每次击退一只苍蝇。 */
 .tp-hit[data-k=cow] .tail{animation:tp-flick .68s ease-in-out}
 @keyframes tp-flick{0%,100%{rotate:0deg}14%{rotate:-26deg}38%{rotate:57deg}71%{rotate:-10deg}}
@@ -392,7 +385,6 @@ h1,h2,h3,p{margin:0}
   transform-origin:85% 65%;animation:tp-sweep .43s ease-out both
 }
 @keyframes tp-sweep{from{rotate:38deg;scale:.5;opacity:0}28%{opacity:.95}to{rotate:-24deg;opacity:0}}
-[data-k=cow] .tp-sound{top:34%;left:-11%;animation-duration:.72s;color:#d54d14}
 [data-k=chick].tp-friend .figure{animation:tp-jump .72s ease-in-out}
 @keyframes tp-jump{0%,100%{translate:0 0}30%{translate:0 -6cqh;rotate:7deg}74%{translate:0 .6cqh;rotate:-4deg}}
 
@@ -444,8 +436,7 @@ h1,h2,h3,p{margin:0}
 .tp-dizzy svg:nth-child(2){left:43%;top:49%;animation-delay:-.2s}
 .tp-dizzy svg:nth-child(3){left:84%;animation-delay:-.5s}
 @keyframes tp-spin{to{rotate:144deg}}
-[data-k=chick] .tp-sound{left:0;top:-31%;font-size:4.85cqh}
-@media(prefers-reduced-motion:reduce){.tp-board .tp-lit,.tp-next{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.tp-next{animation:none!important}}
 
 /* 尾巴捉迷藏 */
 .peek-light{background:radial-gradient(ellipse 25% 47% at 22% 44%,#fff9ceab,transparent),linear-gradient(90deg,#275c4110 35%,#fafac431);backdrop-filter:blur(.33cqh)}
@@ -512,6 +503,29 @@ h1,h2,h3,p{margin:0}
  .peek-tip.tip-lizard,.peek-tip.tip-cow,.peek-tip.tip-tiger{top:13cqh}
  .peek-tip.tip-beaver,.peek-tip.tip-roo,.peek-tip.tip-fish{top:22cqh}
 }
+
+.levelsView{color:#57381f;background:radial-gradient(ellipse at 50% 45%,#fffdf3 0%,#fff5e6 65%,#faead5);overflow:hidden}
+.levelsView::after{content:"";position:absolute;inset:auto -4% -11% -4%;height:25%;border-radius:50% 50% 0 0;background:#f6e2c7;opacity:.48;pointer-events:none}
+.levelHeading,.levelFooter{position:absolute;left:max(5cqw,env(safe-area-inset-left));right:max(5cqw,env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;z-index:1}
+.levelHeading{top:7%}.levelHeading p{margin-bottom:.6cqh;font-size:3.2cqh;color:#83634c;letter-spacing:.09em}.levelHeading h1{font-size:7.1cqh;line-height:1.12}
+.levelProgress,.levelFooter button{border-radius:10cqh;background:#fffaf1;padding:1.7cqh 3cqh;font-size:3.65cqh;color:#765436;box-shadow:0 .45cqh 0 #e7d3b9}
+.levelProgress{display:flex;align-items:center;gap:1cqh}.levelProgress svg{color:#db8724}
+.levelRoute{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);display:flex;justify-content:space-between;width:min(83cqw,150cqh)}
+.level{position:relative;display:flex;flex-direction:column;gap:1.5cqh;min-width:0;width:31%;color:#553c2c}
+.levelArt{width:min(21cqw,31cqh);aspect-ratio:1;position:relative;border-radius:50%;display:block;background:linear-gradient(145deg,#fff7ca,#f8d995);border:.95cqh solid #fffaf1;box-shadow:0 0 0 .6cqh #e7b768,0 1.7cqh 0 #ebd6ae}
+.levelArt>.animal{position:absolute;width:88%;height:82%;left:7%;top:-3%;transform:rotate(-5deg)}
+.level strong{font-size:min(5.6cqh,3.3cqw);white-space:nowrap;line-height:1.25}.level small{font-size:3.35cqh;color:#74583a;display:flex;align-items:center;gap:1cqh}
+.level:not(:last-child)::after{content:"";width:1.9cqh;height:1.9cqh;border-top:.75cqh solid #d8b68b;border-right:.75cqh solid #d8b68b;position:absolute;left:105%;top:34%;transform:rotate(45deg)}
+.openBook{position:absolute;left:13%;right:13%;bottom:13%;height:29%;transform:rotate(-7deg);filter:drop-shadow(0 1.2cqh 0 #628f75)}
+.openBook:before,.openBook:after{position:absolute;content:"";width:50%;height:100%;bottom:0;border-radius:12% 32% 0 10%;background:repeating-linear-gradient(0deg,#fff2c9 0 9%,#e7d7a6 11% 13%,#fff5cd 16% 25%);transform:skewY(12deg);left:0}
+.openBook:after{left:50%;transform:skewY(-12deg);border-radius:32% 12% 10% 0}
+.level-1 .levelArt{background:linear-gradient(135deg,#e7fbef,#a9ddd5);box-shadow:0 0 0 .6cqh #81b9ac,0 1.7cqh 0 #d5debe}
+.rabbitBubble,.tinyBubble{position:absolute;border-radius:50%;border:.65cqh solid #fffc;background:radial-gradient(circle at 23% 21%,white 0 5%,transparent 6%),radial-gradient(circle at 55% 40%,#f2ffffdb,#b9edecd9 57%,#86c4cb);box-shadow:0 .7cqh 1cqh #487d762c}
+.rabbitBubble{width:77%;height:77%;right:5%;bottom:10%;display:grid;place-items:center}.rabbitBubble svg{width:89%;height:auto}.tinyBubble{width:21%;height:21%;top:10%;left:7%}
+.level-2 .levelArt{background:linear-gradient(#eadcfa,#d7c6ed 72%,#fcdfaa 73%);box-shadow:0 0 0 .6cqh #b7a2d4,0 1.7cqh 0 #e4d3db}
+.level-2 .animal{width:93%;height:91%;top:2%;left:4%;transform:none}
+.levelFooter{bottom:5%}.levelFooter .extraGame{color:#765024}.levelFooter .extraGame .icon{color:#d99a3e}
+.coverView .start{display:grid;gap:2cqh;justify-items:center}.coverPages{color:#553718;background:#fff7e8;border-radius:5cqh;padding:1cqh 3cqh;font-size:3.2cqh}
 </style>
 </head>
 <body>
@@ -885,22 +899,10 @@ function prepareTailPlay(k) {
   const hot = scene.querySelector('#hotspots .hot');
   const hero = scene.querySelector('.actor[data-k="' + k + '"]');
   if (!hot || !hero || tailPlays.has(hot)) return;
-  const config = {
-    skunk: ['看看啾啾的表情', '啾啾躲得真快！', 'chick'],
-    cow: ['赶走小苍蝇', '苍蝇全飞走啦！', 'chick'],
-    beaver: ['敲响小水鼓', '水鼓真好听！', 'fish']
-  }[k];
-  if (!config) return;
-  const friend = scene.querySelector('.actor[data-k="' + config[2] + '"]');
-  const board = document.createElement('div');
-  board.className = 'tp-board';
-  board.setAttribute('role','status');
-  board.innerHTML = '<span>' + config[0] + '</span>' +
-    repeat(3, () => '<i>' + ic('star') + '</i>');
-  const game = {hero,friend,board,k,config,hits:0};
+  const friend = scene.querySelector('.actor[data-k="' + (k === 'beaver' ? 'fish' : 'chick') + '"]');
+  const game = {hero,friend,k,hits:0};
   tailPlays.set(hot,game);
   hot.classList.add('tp-hand');
-  hot.parentElement.append(board);
   // 让真实的尾巴和提示手势都能响应，无需瞄准一个小点。
   const tail = hero.querySelector('.tail');
   tail.classList.add('tp-touch');
@@ -917,13 +919,11 @@ function playTail(k) {
   stop();
   tally();
   hot.disabled = true;
-  const {hero,friend,board,config} = game;
+  const {hero,friend} = game;
   const n = ++game.hits;
   hero.classList.add('tp-hit');
   const hitDelay = {skunk:110,cow:145,beaver:230}[k];
   later(() => {
-    board.querySelectorAll('i')[n-1].classList.add('tp-lit');
-    board.setAttribute('aria-label',config[0] + '，已经完成' + n + '次');
     if (k === 'cow') swishCow(n,hero);
     if (k === 'beaver') drumBeaver(n,hero);
     if (k === 'skunk') teaseSkunk(n,hero,friend);
@@ -939,9 +939,6 @@ function playTail(k) {
     }
   },wait);
   if (n === 3) later(() => {
-    board.firstElementChild.textContent = config[1];
-    board.setAttribute('aria-label',config[1]);
-    board.classList.add('tp-won');
     const tail = hero.querySelector('.tail');
     tail.classList.remove('tp-touch');
     tail.onclick = null;
@@ -968,8 +965,7 @@ function swishCow(n,hero) {
   tailEffects(hero,
     '<svg class="tp-swoosh" viewBox="0 0 120 100" fill="none" stroke-linecap="round">' +
     '<path d="M22 9Q-13 76 99 92" stroke="#fff8c2" stroke-width="6"/>' +
-    '<path d="M6 18Q-5 60 42 81M39 34Q27 69 107 84" stroke="white" stroke-width="3"/></svg>' +
-    '<span class="tp-sound">' + ['咻！','唰！','呼！'][n-1] + '</span>',800);
+    '<path d="M6 18Q-5 60 42 81M39 34Q27 69 107 84" stroke="white" stroke-width="3"/></svg>',800);
 }
 
 function drumBeaver(n,hero) {
@@ -998,7 +994,7 @@ function teaseSkunk(n,hero,friend) {
     'fill="#bddc59" stroke="#f8ffc0" stroke-width="4"/>' +
     '<path d="M20 49Q39 44 47 55C69 66 81 31 61 28C46 25 43 42 55 42" ' +
     'fill="none" stroke="#7da633" stroke-width="5" stroke-linecap="round"/></svg>'));
-  tailEffects(friend,'<span class="tp-sound">' + ['咦？','哎呀！','好臭呀！'][n-1] + '</span>' +
+  if(n>1) tailEffects(friend,
     (n===2 ? '<i class="tp-sweat"></i>' : '') +
     (n===3 ? '<div class="tp-dizzy">' + repeat(3,() => ic('star')) + '</div>' : ''),1250);
 }
@@ -1018,7 +1014,6 @@ function hideGame(){
  const friends=deck.slice(0,3);
  const score=n=>'<span class="peek-stars" aria-label="找到了'+n+'只">'+repeat(3,i=>'<i class="'+(i<n?'lit':'')+'">'+ic('star')+'</i>')+'</span>';
  const action=(cmd,cls,html,desc='')=>'<button type="button" class="'+cls+'" data-peek="'+cmd+'" '+(desc?'aria-label="'+desc+'"':'')+'>'+html+'</button>';
- const exit=()=>action('exit','tab peek-exit',ic('left')+'返回');
  const leaf=(x,y,a,s,c)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">
   <path d="M0 0Q-25 -17 1 -44Q24 -14 0 0" fill="${c}"/>
   <path d="M0 -3Q-12 -21 1 -44Q-23 -19 0 -3" fill="#dbfa6a" opacity=".35"/>
@@ -1050,14 +1045,13 @@ function hideGame(){
  }
  function shell(n,body){
   change('hide');
-  scene.innerHTML=bg('woods')+'<div class="layer peek-light"></div>'+chrome('尾巴捉迷藏'+score(n))+'<section class="peek-main">'+body+exit()+'</section>';
+  scene.innerHTML=bg('woods')+'<div class="layer peek-light"></div>'+chrome('尾巴捉迷藏'+score(n))+'<section class="peek-main">'+body+'</section>';
   const area=$('.peek-main');
   area.addEventListener('click',e=>{
    const item=e.target.closest('[data-peek]');
    if(!item||item.disabled||menu.innerHTML||popup.innerHTML||view!=='hide')return;
    unlock();
    switch(item.dataset.peek){
-    case 'exit':exitHide();break;
     case 'restart':hideGame();break;
     case 'next':n===2?celebrate():play(n+1);break;
     case 'voice':area.classList.contains('solved')?read([found,label(friends[n])]):say(ask);break;
@@ -1126,7 +1120,6 @@ function hideGame(){
 function musicButton(){
  return btn('music','textbtn musicCtl','<b>♫</b>音乐'+(musicEnabled?'开':'关'),'切换背景音乐','aria-pressed="'+musicEnabled+'"')
 }
-function exitHide(){if(session.choice)finish();else cover()}
 const pawIcon=()=>'<svg viewBox="0 0 100 95" fill="currentColor" aria-hidden="true">'+
  '<ellipse cx="16" cy="39" rx="11" ry="15" transform="rotate(-28 16 39)"/><ellipse cx="84" cy="39" rx="11" ry="15" transform="rotate(28 84 39)"/><ellipse cx="37" cy="21" rx="11" ry="16" transform="rotate(-10 37 21)"/><ellipse cx="63" cy="21" rx="11" ry="16" transform="rotate(10 63 21)"/><path d="M20 65 Q50 15 80 65 C92 81 76 93 62 87 Q50 82 38 87 C24 93 8 81 20 65"/></svg>';
 function storyMotion(i){
@@ -1220,7 +1213,7 @@ function bubblePractice(){
   '<section class="quizBoard practice"><h1 class="question">跟着小手，点一下狐狸</h1>'+
   '<div class="row choices bubbles">'+btn('tapPractice','opt', '<span>'+critter('fox')+'</span>狐狸'+ic('hand'),'点一下狐狸泡泡')+'</div>'+
   '<div class="reply"><span role="status">先练习一次</span>'+pill('beginQuiz','直接开始','right','small')+'</div></section>';
- say(label('fox'))
+ launchFoam();say(label('fox'))
 }
 function tapPractice(){
  const target=$('[data-act="tapPractice"]');
@@ -1228,7 +1221,7 @@ function tapPractice(){
  target.disabled=true;
  target.classList.add('correct');
  target.querySelector('.icon').remove();
- starPop(target,true);
+ popFilm(target);starPop(target,true);
  win();
  $('.practice [role="status"]').textContent='点到了！';
  $('[data-act="beginQuiz"]').innerHTML='开始答题'+ic('right');
@@ -1296,6 +1289,44 @@ function enableDrop(selector,goal,accept){
   }
   for(const evt of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(evt,end)
  }
+}
+
+// Arc up from a shared origin, then drift within separate lanes.
+function launchFoam(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const box=$('.choices').getBoundingClientRect();
+ all('.choices .opt').forEach((el,i)=>{
+  const r=el.getBoundingClientRect(),x=box.left+box.width*.5-r.left-r.width/2;
+  const y=box.bottom-r.top;
+  el.animate([{translate:x+'px '+y+'px',scale:'.09',opacity:0},
+   {translate:x*.35+'px '+y*.17+'px',scale:'.85',opacity:1,offset:.52},
+   {translate:'0 -2cqh',scale:'1.05',offset:.84},{translate:'0 0',scale:'1'}],
+   {duration:590,delay:i*90,easing:'ease-out',fill:'backwards'});
+ });
+}
+function popFilm(el){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const film=document.createElement('i');film.className='popFilm';el.append(film);
+ film.addEventListener('animationend',()=>film.remove(),{once:true});
+}
+
+// 三个入口共用本轮学习记录，返回选关不会清空成绩。
+function levelSelect(){
+ change('levels');
+ const finished=[session.read.size===book.length,session.answers.length===5,Boolean(session.choice)];
+ const stages=[
+  {action:'home',title:'绘本阅读',art:'<i class="openBook"></i>'+critter('fox'),hint:session.read.size?'已读 '+session.read.size+' / '+book.length+' 页':'听故事'},
+  {action:'levelQuiz',title:'尾巴大比拼',art:'<i class="tinyBubble"></i><i class="rabbitBubble">'+critter('rabbit')+'</i>',hint:session.answers.length?'已答 '+session.answers.length+' / 5 题':'戳泡泡'},
+  {action:'levelShow',title:'颁奖晚会',art:critter('peacock'),hint:'当评委'}
+ ];
+ const count=finished.filter(Boolean).length;
+ const buttons=stages.map((s,i)=>btn(s.action,'level level-'+i,
+  '<span class="levelArt" aria-hidden="true">'+s.art+'</span><strong>'+s.title+'</strong><small>'+
+  (finished[i]?ic('check')+'已完成':s.hint)+'</small>',s.title)).join('');
+ scene.innerHTML='<header class="levelHeading"><div><p>L1 互动绘本</p><h1>千奇百怪的尾巴</h1></div>'+
+  '<span class="levelProgress">'+ic('star')+' 已完成 '+count+' / 3</span></header>'+
+  '<nav class="levelRoute" aria-label="选择课程环节">'+buttons+'</nav>'+
+  '<footer class="levelFooter">'+musicButton()+btn('hide','extraGame',ic('star')+'尾巴捉迷藏')+'</footer>';
 }
 
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
@@ -1387,22 +1418,17 @@ function change(which){
  setMusicScene(which);
 }
 function chrome(mid=''){
- return `<nav class="top">${btn("menu","tab",ic("menu")+"目录","课程目录")}${mid?'<div class="badge">'+mid+'</div>':''}<div class="row">${round('sound',muted?'mute':'sound',muted?'打开声音':'关闭声音')}${round('full',document.fullscreenElement?'exit':'full','切换全屏')}</div></nav>`
+ return `<nav class="top">${btn("levels","tab",ic("left")+"返回","返回")}${mid?'<div class="badge">'+mid+'</div>':''}<div class="row">${round('sound',muted?'mute':'sound',muted?'打开声音':'关闭声音')}${round('full',document.fullscreenElement?'exit':'full','切换全屏')}</div></nav>`
 }
 function cover(){
  change('cover');
- scene.innerHTML=`<div class="cover" role="img" aria-label="千奇百怪的尾巴，森林里的朋友们"></div>${glints()}${chrome()}<div class="start">${btn('start','pill',ic('play')+'开始阅读')}</div>`;
+ scene.innerHTML=`<div class="cover" role="img" aria-label="千奇百怪的尾巴，森林里的朋友们"></div>${glints()}${chrome()}<div class="start">${btn('readBook','pill',ic('play')+(session.read.size?'继续阅读':'开始阅读'))+btn('chapters','coverPages','选页阅读')}</div>`;
 }
 let menuHeld=false;
-function openMenu(){
- menuHeld=hold;if(mic||$('.recorder')&&!recording){releaseMic();recordUI()}recording?.el.pause();suspend();
- menu.innerHTML=`<div class="shade"><section role="dialog" aria-modal="true" aria-label="课程目录" class="panel menuPanel">${round('back','close','关闭目录','close')}<h2>课程目录</h2>
- ${btn('page:0','section',ic('book')+'绘本阅读<i>9 页</i>'+ic('right'))}
- <div class="pages">${book.map((b,i)=>btn('page:'+i,view==='book'&&page===i?'here':'',i+1,'第'+(i+1)+'页 '+b.title)).join('')}</div>
- ${btn('quiz','section blue',ic('star')+'尾巴大比拼<i>5 道题</i>'+ic('right'))}
- ${btn('show','section red',ic('mic')+'颁奖晚会<i>小评委上台</i>'+ic('right'))}
- ${btn('hide','section purple',ic('star')+'尾巴捉迷藏<i>课后彩蛋</i>'+ic('right'))}
- <div class="row">${btn('home','textbtn',ic('home')+'返回封面')}${btn('start','textbtn',ic('replay')+'重新开始')}${musicButton()}</div></section></div>`;
+function openChapters(){
+ menuHeld=hold;suspend();
+ menu.innerHTML=`<div class="shade"><section role="dialog" aria-modal="true" aria-label="选页阅读" class="panel menuPanel">${round('back','close','关闭选页','close')}<h2>选页阅读</h2>
+ <div class="pages">${book.map((b,i)=>btn('page:'+i,session.read.has(i)?'here':'',i+1,'第'+(i+1)+'页 '+b.title)).join('')}</div></section></div>`;
 }
 function closeMenu(){menu.innerHTML='';if(!menuHeld)resume()}
 async function fullscreen(){
@@ -1487,7 +1513,7 @@ function afterPrediction(first){
 }
 function hotspots(){
  const p=book[page],guide=!session.guided&&!!p.fact&&!p.fun;session.guided||=guide;
- $('#hotspots').innerHTML=(p.fact?btn('fact','fact',ic('sound')+'小知识'+(session.facts.has(page)?ic('check'):'')):'')+(guide?'<span class="guide">点一点小喇叭</span>':'')+(p.fun?btn('fun','hot',ic('hand'),'点一点'+label(p.fun)+'的尾巴',`style="left:${page===5?22:26}%;top:${page===5?55:page===2?36:32}%"`):'');
+ $('#hotspots').innerHTML=(p.fact?btn('fact','fact',ic('sound')+'小知识'+(session.facts.has(page)?ic('check'):'')):'')+(p.fun?btn('fun','hot',ic('hand'),'点一点'+label(p.fun)+'的尾巴',`style="left:${page===5?22:26}%;top:${page===5?55:page===2?36:32}%"`):'');
  if(page===0)offerTicket();
  if(p.fun)prepareTailPlay(p.fun);
  if(p.fun&&!run&&!$('.react'))say(funLines[p.fun]);
@@ -1543,13 +1569,18 @@ function quiz(reset=false){
  if(session.answers.length>=5){summary('quiz');return}
  change('quiz');picks=[];locked=false;qKey=questionKey(session.answers);
  const q=bank[qKey],n=session.answers.length,multi=q.ans.length>1;
+ const mode=q.fill?'deliver':(['anchor','infoHard','infoEasy','easy'].includes(qKey)?'seek':'bubbles');
  scene.innerHTML=quizBackdrop(qKey)+chrome(quizTrail(n))+
  `<div class="quizBoard">
  <div class="quizTitle">${q.lv===5?'★ 解锁星星挑战 ★':'尾巴大比拼'}</div>
  ${btn('readQ','question',ic('sound')+q.q+(q.fill?'<span class="slot"></span>':''))}
- <div class="row choices ${q.fill?'':'bubbles'}">${options(q.opts,'answer',q.tails)}</div>
- <div class="reply">${multi?'<span role="status" class="pickHint">选两个泡泡</span>'+pill('submit','确定','check','small green'):(q.fill?'把答案拖进空格，也可以点一点':q.tails?'点一点正确的尾巴':'点一下动物泡泡')}</div></div>`;
- if(q.fill)enableDrop('.choices .opt','.slot',answer);
+ <div class="row choices ${mode}">${options(q.opts,'answer',q.tails)}</div>
+ <div class="reply">${multi?'<span role="status" class="pickHint">选两个泡泡</span>'+pill('submit','确定','check','small green'):(q.fill?'把答案拖进空格，也可以点一点':mode==='seek'?'在画面里找到它，点一点':q.tails?'戳破正确的尾巴泡泡':'戳破动物泡泡')}</div></div>`;
+ if(q.fill){
+  $('.slot').innerHTML='<i aria-hidden="true">'+critter('monkey')+'</i>拖到这里';
+  enableDrop('.choices .opt','.slot',answer);
+ }else if(mode==='bubbles')launchFoam();
+ else all('.seek .opt').forEach(el=>el.lastChild.replaceWith(Object.assign(document.createElement('strong'),{textContent:label(el.dataset.key)})));
  if(multi){
   $('[data-act=submit]').disabled=true;
   all('.choices .opt').forEach(el=>el.setAttribute('aria-pressed','false'))
@@ -1570,7 +1601,7 @@ function answer(k){
  else if(picks.length<2)picks.push(k);
  else{toast('再点一次泡泡，就能换一个');return}
  tone(400+picks.length*145,.17,0,.075,'sine',1190);
- if(index<0)starPop($('[data-key="'+k+'"]'),true);
+ if(index<0){const el=$('.choices [data-key="'+k+'"]');starPop(el,true);popFilm(el)}
  all('.choices .opt').forEach(el=>{
   const selected=picks.includes(el.dataset.key);
   el.classList.toggle('picked',selected);
@@ -1592,6 +1623,7 @@ function submit(){
  });
  if(q.fill)$('.slot').textContent=label(q.ans[0]);
  if(ok)win();else tone(440);
+ if(ok&&q.ans.length===1&&$('.bubbles'))popFilm($('.choices .correct'));
  celebrateAnswer(ok);
  $('.reply').innerHTML=btn('why','why',ic('sound')+q.why)+pill('nextQ',session.answers.length===5?'看结果':'下一题','right','small green');
  read([ok?funLines.more[session.answers.length-1]:sayText.no,q.why])
@@ -1758,7 +1790,11 @@ function handle(cmd){
  if(action!=='fun'&&action!=='mic'&&action!=='stop'&&!mic)tone(500,.082,0,.045,'sine',700);
  switch(action){
  case 'full':fullscreen();break;
- case 'menu':openMenu();break;
+ case 'levels':levelSelect();break;
+ case 'chapters':openChapters();break;
+ case 'readBook':story(page);break;
+ case 'levelQuiz':session.answers.length===0||session.answers.length===5?quiz(true):quiz();break;
+ case 'levelShow':show(session.choice?0:act);break;
  case 'music':musicToggle(!musicEnabled);$('[data-act=music]').outerHTML=musicButton();break;
  case 'invite':showTicket();break;
  case 'stamp':stampTicket();break;
@@ -1813,8 +1849,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('pagehide',()=>{releaseMic();suspend();if($('.recorder'))recordUI()});
 window.addEventListener('pageshow',e=>{if(e.persisted&&!menu.innerHTML)resume()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mic)stopMic()});
-cover();
-
+levelSelect();
 
 </script>
 </body>
