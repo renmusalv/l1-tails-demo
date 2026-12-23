@@ -526,6 +526,12 @@ h1,h2,h3,p{margin:0}
 .level-2 .animal{width:93%;height:91%;top:2%;left:4%;transform:none}
 .levelFooter{bottom:5%}.levelFooter .extraGame{color:#765024}.levelFooter .extraGame .icon{color:#d99a3e}
 .coverView .start{display:grid;gap:2cqh;justify-items:center}.coverPages{color:#553718;background:#fff7e8;border-radius:5cqh;padding:1cqh 3cqh;font-size:3.2cqh}
+/* L1 adaptive quiz: keep the question prominent, avoid covering the content. */
+.quizBoard .quizControls[hidden]{display:none}
+.quizView .quizBoard .question{max-width:88%;line-height:1.22;text-align:center}
+.quizView .badge{opacity:.78;font-size:3.3cqh}
+.quizView .bubbles .opt>span{max-width:62%;max-height:62%;margin-inline:auto;overflow:hidden}
+.quizView .bubbles .opt>span>svg{max-width:100%;max-height:100%}
 </style>
 </head>
 <body>
@@ -1261,7 +1267,7 @@ function levelSelect(){
  const finished=[session.read.size===book.length,session.answers.length===5,Boolean(session.choice)];
  const stages=[
   {action:'home',title:'绘本阅读',art:'<i class="openBook"></i>'+critter('fox'),hint:session.read.size?'已读 '+session.read.size+' / '+book.length+' 页':'听故事'},
-  {action:'levelQuiz',title:'尾巴大比拼',art:'<i class="tinyBubble"></i><i class="rabbitBubble">'+critter('rabbit')+'</i>',hint:session.answers.length?'已答 '+session.answers.length+' / 5 题':'戳泡泡'},
+  {action:'levelQuiz',title:'尾巴大比拼',art:'<i class="tinyBubble"></i><i class="rabbitBubble">'+critter('rabbit')+'</i>',hint:session.answers.length?'已答 '+session.answers.length+' / 5 题':'挑战 5 题'},
   {action:'levelShow',title:'颁奖晚会',art:critter('peacock'),hint:'当评委'}
  ];
  const count=finished.filter(Boolean).length;
@@ -1275,58 +1281,93 @@ function levelSelect(){
 }
 
 let activeLab=null;
+function quizBackdrop(key){
+ const pond=['infoHard','easy','anchor'].includes(key);
+ return bg(pond?'pond':key==='normal'?'branches':'field')+'<div class="layer wash"></div>'
+}
+function launchFoam(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const box=$('.choices').getBoundingClientRect();
+ all('.choices .opt').forEach((el,i)=>{
+  const r=el.getBoundingClientRect(),x=box.left+box.width*.5-r.left-r.width/2;
+  const y=box.bottom-r.top;
+  el.animate([{translate:x+'px '+y+'px',scale:'.09',opacity:0},
+   {translate:x*.35+'px '+y*.17+'px',scale:'.85',opacity:1,offset:.52},
+   {translate:'0 -2cqh',scale:'1.05',offset:.84},{translate:'0 0',scale:'1'}],
+   {duration:590,delay:i*90,easing:'ease-out',fill:'backwards'});
+ });
+}
+function popFilm(el){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const film=document.createElement('i');film.className='popFilm';el.append(film);
+ film.addEventListener('animationend',()=>film.remove(),{once:true});
+}
+
 function quiz(reset=false){
  if(reset){session.answers=[];session.pending=null}
  if(session.answers.length>=5){summary('quiz');return}
- change('lab');
- const index=session.answers.length,key=questionKey(session.answers),q=bank[key],labels=q.opts.map(label);
- const mode=q.fill?'find':['anchor','infoHard','infoEasy','easy'].includes(key)?'find':'bubble';
- const frame=document.createElement('iframe');
- frame.title='尾巴大比拼';frame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';
- scene.replaceChildren(frame);activeLab=frame;
- const images={};
- q.opts.forEach((k,i)=>{
-  const pic=art(k,q.tails).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/(<svg[^>]*>)/,'$1'+$('#library defs').outerHTML);
-  images[labels[i]]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(pic)
- });
- const pending=session.pending??={right:[],wrong:[],tries:[]};
- // Use recordings already shipped with this course. Do not introduce a second voice.
- const clues={
-  start:book[4].find[0],lookEasy:q.why,lookHard:q.q,anchor:book[5].lines[2],
-  infoHard:book[5].lines[3],infoEasy:book[2].lines[3],
-  super:book[3].lines[1],normal:book[3].lines[3],easy:book[5].lines[0]
- };
- let clueVoice=false;
- const course={
-  tails:!!q.tails,action:!!q.fill,saved:pending.right,missed:pending.wrong.length>0,
-  playClue(n){
-   if(muted)return;
-   const clue=n&&key==='super'?q.q:clues[key];
-   const text=clips[voiceList.indexOf(clue)]?clue:q.q;
-   clueVoice=true;say(text,()=>{clueVoice=false});
-  },
-  stopClue(){if(clueVoice){clueVoice=false;stop()}},
-  wrong(i){pending.wrong.push(q.opts[i]);pending.tries.push(q.opts[i])},
-  right(i){pending.right.push(i);pending.tries.push(q.opts[i])},
-  mode,index,labels,images,indices:q.ans.map(k=>q.opts.indexOf(k)),prompt:q.q,why:q.why,
-  streak:session.answers.reduce((v,a)=>a.ok?v+1:0,0),results:session.answers.map(a=>a.ok?'correct':'corrected'),
-  muted,music:musicEnabled&&!muted,tap:tally,clip:name=>muted?null:clips[voiceList.indexOf(name)],
-  read:done=>{if(muted)return done();read([q.q,...(q.ans.length>1?[sayText.two]:[]),...(q.tails?[]:labels)],null,done)},stop,
-  score(indices,won){
-   if(activeLab!==frame||session.answers.length!==index)return;
-   const picks=indices.map(i=>q.opts[i]),ok=won&&picks.length===q.ans.length&&q.ans.every(k=>picks.includes(k));
-   if(!ok)return;
-   session.answers.push({key,ok:!pending.wrong.length,lv:q.lv,picks,corrected:!!pending.wrong.length,attempts:pending.tries.slice()});session.pending=null;
-  },
-  exit(){if(activeLab===frame)levelSelect()},
-  next(){window.setTimeout(()=>{if(activeLab===frame&&session.answers.length===index+1)quiz()},0)}
- };
- const doc=frame.contentDocument;
- doc.open();doc.write('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>'+labStyle+'</style></head><body class="learning game-expanded"><div class="preview"><div id="stage" class="stage" tabindex="-1"></div></div><div hidden><p id="feedback"></p><div id="explain"></div><div id="explanation"></div><button id="skip-lesson"></button></div></body></html>');doc.close();
- frame.contentWindow.course=course;
- const script=doc.createElement('script');script.textContent=labRuntime;doc.body.append(script);
+ change('quiz');picks=[];locked=false;qKey=questionKey(session.answers);
+ const q=bank[qKey],n=session.answers.length,multi=q.ans.length>1;
+ const mode=q.fill?'deliver':(['anchor','infoHard','infoEasy','easy'].includes(qKey)?'seek':'bubbles');
+ scene.innerHTML=quizBackdrop(qKey)+chrome((n+1)+' / 5')+
+ `<div class="quizBoard">
+ 
+ ${btn('readQ','question',ic('sound')+q.q+(q.fill?'<span class="slot"></span>':''))}
+ <div class="row choices ${mode}">${options(q.opts,'answer',q.tails)}</div>
+ <div class="reply quizControls" ${multi?'':'hidden'}>${multi?pill('submit','确定','check','small green'):''}</div></div>`;
+ if(q.fill){
+  $('.slot').setAttribute('aria-label','答案空格');
+  $('.slot').innerHTML='<i aria-hidden="true">'+critter('monkey')+'</i>';
+  enableDrop('.choices .opt','.slot',answer);
+ }else if(mode==='bubbles')launchFoam();
+ else all('.seek .opt').forEach(el=>el.lastChild.replaceWith(Object.assign(document.createElement('strong'),{textContent:label(el.dataset.key)})));
+ if(multi){
+  $('[data-act=submit]').disabled=true;
+  all('.choices .opt').forEach(el=>el.setAttribute('aria-pressed','false'))
+ }
+ readQ(true);
 }
-
+function readQ(first){
+ let q=bank[qKey];
+ const list=[...(q.lv===5&&first?[sayText.special]:[]),q.q,...(q.ans.length>1?[sayText.two]:[]),...(q.tails?[]:q.opts.map(label))];
+ read(list,(_,t)=>{all('.opt').forEach(el=>el.classList.toggle('speaking',label(el.dataset.key)===t))},()=>all('.opt').forEach(el=>el.classList.remove('speaking')))
+}
+function answer(k){
+ if(locked)return;
+ const q=bank[qKey];tally();
+ if(q.ans.length===1){picks=[k];submit();return}
+ const index=picks.indexOf(k);
+ if(index>=0)picks.splice(index,1);
+ else if(picks.length<2)picks.push(k);
+ else{return}
+ tone(400+picks.length*145,.17,0,.075,'sine',1190);
+ if(index<0){const el=$('.choices [data-key="'+k+'"]');starPop(el,true);popFilm(el)}
+ all('.choices .opt').forEach(el=>{
+  const selected=picks.includes(el.dataset.key);
+  el.classList.toggle('picked',selected);
+  el.setAttribute('aria-pressed',String(selected))
+ });
+ $('[data-act=submit]').disabled=picks.length!==2
+}
+function submit(){
+ if(locked)return;
+ const q=bank[qKey];
+ if(picks.length!==q.ans.length)return;
+ locked=true;stop();
+ const ok=q.ans.every(k=>picks.includes(k));
+ session.answers.push({key:qKey,ok,lv:q.lv,picks:[...picks]});
+ all('.opt').forEach(el=>{
+  let k=el.dataset.key;el.classList.remove('speaking','picked');el.disabled=true;
+  if(q.ans.includes(k))el.classList.add('correct');else if(picks.includes(k))el.classList.add('miss')
+ });
+ if(q.fill)$('.slot').textContent=label(q.ans[0]);
+ if(ok)win();else tone(440);
+ if(ok&&q.ans.length===1&&$('.bubbles'))popFilm($('.choices .correct'));
+ if(ok)all('.choices .correct').forEach(el=>starPop(el,!!$('.bubbles')));
+ $('.reply').hidden=false;
+ $('.reply').innerHTML=btn('why','why',ic('sound'),'重听解析')+pill('nextQ',session.answers.length===5?'看结果':'下一题','right','small green');
+ read([ok?funLines.more[session.answers.length-1]:sayText.no,q.why])
+}
 
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const scene=$('#scene'),popup=$('#overlay'),menu=$('#menu'),wide=$('#wide');
@@ -1574,7 +1615,7 @@ let transition='';
 function summary(kind){
  change('summary');transition=kind;
  const r=report(),reading=kind==='read',msg=reading?sayText.readEnd:sayText.quizEnd;
- const cells=reading?[[r.words,'阅读字数'],[session.readClicks,'阅读互动'],[session.facts.size,'发现小知识']]:[[r.ok+' / 5','首次答对'],[20*r.ok+'%','首次正确率'],[r.high,'答对超预期题']];
+ const cells=reading?[[r.words,'阅读字数'],[session.readClicks,'阅读互动'],[session.facts.size,'发现小知识']]:[[r.ok+' / 5','答对题数'],[20*r.ok+'%','正确率'],[r.high,'答对超预期题']];
  scene.innerHTML=bg('woods')+'<div class="wash layer"></div>'+chrome()+glints()+
  `<div class="recap"><div class="panel"><h2>${reading?'绘本读完啦！':'大比拼完成啦！'}</h2><div class="row"><div class="mascot">${critter('chick')}</div><p>${msg}</p></div>${metrics(cells)}
  ${pill('advance',reading?'去大比拼':'去颁奖晚会')}<div class="auto">稍后自动进入下一环节</div></div></div>`;
@@ -1753,6 +1794,11 @@ function handle(cmd){
  case 'repeatPredict':replayPredict();break;
  case 'advance':advance();break;
  case 'quiz':quiz(true);break;
+ case 'readQ':if(!locked)readQ(false);else say(bank[qKey].why);break;
+ case 'answer':answer(k);break;
+ case 'submit':submit();break;
+ case 'why':say(bank[qKey].why);break;
+ case 'nextQ':quiz();break;
  case 'show':show(0);break;
  case 'stageNext':stageNext();break;
  case 'judge':judge(k);break;
